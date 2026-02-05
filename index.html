@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Avaliação – Fundamentos de Processos Administrativos</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: #e5e7eb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    user-select: none;
+}
+
+.container {
+    background: #020617;
+    padding: 30px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 900px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.6);
+}
+
+h2 { color: #38bdf8; }
+
+.question { font-size: 18px; margin-bottom: 20px; }
+
+button {
+    margin-top: 20px;
+    padding: 12px 25px;
+    background: #38bdf8;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+button:hover { background: #0ea5e9; }
+
+.footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    background: #020617;
+    padding: 6px;
+    border-top: 1px solid #1e293b;
+}
+
+.hamburger {
+    position: fixed;
+    font-size: 30px;
+    animation: fly 1.5s linear forwards;
+}
+
+@keyframes fly {
+    from { bottom: -40px; opacity: 1; transform: translateX(0); }
+    to { bottom: 110%; opacity: 0; transform: translateX(200px); }
+}
+
+input { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 6px; border: none; }
+</style>
+</head>
+
+<body oncontextmenu="return false">
+
+<div class="container" id="inicio">
+    <h2>Identificação do Aluno</h2>
+    <input type="text" id="nome" placeholder="Nome do aluno">
+    <input type="text" id="matricula" placeholder="Matrícula">
+    <button onclick="iniciar()">Iniciar Avaliação</button>
+</div>
+
+<div class="container" id="avaliacao" style="display:none;">
+    <h2>Questão <span id="num">1</span></h2>
+    <div class="question" id="question"></div>
+    <p><strong>Tempo restante:</strong> <span id="timer">120</span> segundos</p>
+    <p><strong>ID do Aluno:</strong> <span id="alunoID"></span></p>
+    <button onclick="proxima()">Próximo</button>
+</div>
+
+<div class="container" id="final" style="display:none;"></div>
+
+<div class="footer">
+    DIREITOS RESERVADOS A JÉFFERSON AZEVEDO® — UMA MARCA AZSOS™ ENGENHARIA
+</div>
+
+<script>
+// 🔒 Bloqueios básicos
+document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.keyCode === 123) e.preventDefault();
+});
+
+// 🍔 Questões
+let questoes = [
+"Analise como a visão empreendedora de Ray Kroc influenciou a estrutura administrativa inicial do negócio.",
+"Explique de que forma a padronização dos processos operacionais contribuiu para o aumento da eficiência organizacional.",
+"Analise o papel do planejamento estratégico no crescimento acelerado da rede McDonald's.",
+"Relacione o conceito de eficiência administrativa com a repetição dos métodos de trabalho.",
+"Analise a importância da documentação dos processos administrativos.",
+"Explique como o controle do tempo produtivo influenciou os resultados.",
+"Relacione controle operacional e redução de desperdícios.",
+"Analise o impacto da ausência de contratos claros.",
+"Explique a importância da padronização para o modelo de franquias.",
+"Analise a relação entre liderança e processos administrativos.",
+"Relacione eficiência operacional e vantagem competitiva.",
+"Analise conflitos administrativos gerados pela expansão acelerada.",
+"Explique o papel do controle financeiro no crescimento da empresa.",
+"Analise a importância da estrutura organizacional.",
+"Relacione planejamento administrativo e escalabilidade.",
+"Explique como o layout produtivo impacta a eficiência.",
+"Analise a importância do controle de estoques.",
+"Explique o papel da supervisão direta.",
+"Relacione autoridade e responsabilidade.",
+"Analise o impacto da ética nas decisões administrativas.",
+"Explique a importância da comunicação interna.",
+"Analise riscos da centralização excessiva.",
+"Explique como o treinamento padronizado mantém a qualidade.",
+"Analise impactos administrativos da ruptura entre os sócios.",
+"Explique como o controle de custos influencia a sustentabilidade.",
+"Analise a importância da formalização contratual.",
+"Relacione governança corporativa e processos administrativos.",
+"Explique como a gestão de processos possibilitou expansão internacional.",
+"Analise a relação entre padronização e inovação.",
+"Explique o impacto das decisões administrativas na reputação.",
+"Analise riscos do foco exclusivo no lucro.",
+"Explique a importância do controle documental.",
+"Analise o papel da liderança no alinhamento organizacional.",
+"Explique como a padronização reduz falhas.",
+"Analise impactos da falta de planejamento jurídico.",
+"Explique a importância do alinhamento estratégico.",
+"Analise o impacto da gestão do tempo operacional.",
+"Explique como processos administrativos sustentam a marca.",
+"Analise a importância do controle administrativo.",
+"Explique como a ausência de governança gera conflitos.",
+"Analise impactos da expansão sem planejamento.",
+"Explique o papel dos indicadores de desempenho.",
+"Analise a importância da ética organizacional.",
+"Explique como a gestão administrativa gera vantagem competitiva.",
+"Analise a importância da previsibilidade nos processos.",
+"Explique impactos da má gestão administrativa.",
+"Analise a importância do planejamento operacional.",
+"Explique como o controle de processos garante qualidade.",
+"Analise a relação entre estratégia e operação.",
+"Explique o papel do controle financeiro.",
+"Analise a importância do planejamento de longo prazo.",
+"Explique como decisões administrativas moldam o negócio.",
+"Analise impactos administrativos do modelo de franquias.",
+"Explique como processos administrativos determinam o sucesso empresarial."
+];
+
+// 🔧 Variáveis
+let index = 0;
+let sorteadas = [];
+let timer;
+let tempo = 120;
+let logs = [];
+let alunoID = "";
+
+// 🔁 Embaralhar
+function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+// ▶️ Início
+function iniciar() {
+    if (!nome.value || !matricula.value) {
+        alert("Preencha nome e matrícula.");
+        return;
+    }
+    // gera número único do aluno
+    alunoID = "ALUNO-" + Math.floor(Math.random()*900000 + 100000);
+    document.getElementById("alunoID").innerText = alunoID;
+
+    logs.push("Início: " + new Date().toLocaleString());
+    sorteadas = shuffle([...questoes]);
+    inicio.style.display = "none";
+    avaliacao.style.display = "block";
+    carregar();
+}
+
+// 📄 Questão
+function carregar() {
+    question.innerText = sorteadas[index];
+    num.innerText = index + 1;
+    document.getElementById("alunoID").innerText = alunoID;
+    tempo = 120;
+    clearInterval(timer);
+    timer = setInterval(() => {
+        tempo--;
+        document.getElementById("timer").innerText = tempo;
+        if (tempo <= 0) proxima();
+    }, 1000);
+}
+
+// 🍔 Hambúrgueres
+function hamburgers() {
+    for (let i = 0; i < 6; i++) {
+        let h = document.createElement("div");
+        h.className = "hamburger";
+        h.innerText = "🍔";
+        h.style.left = Math.random() * 90 + "%";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1500);
+    }
+}
+
+// ➡️ Próxima
+function proxima() {
+    hamburgers();
+    clearInterval(timer);
+    index++;
+    if (index < sorteadas.length) carregar();
+    else finalizar();
+}
+
+// 🚨 Troca de aba
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        logs.push("Saída da aba: " + new Date().toLocaleString());
+        index = 0;
+        sorteadas = shuffle([...questoes]);
+        carregar();
+    }
+});
+
+// 🏁 Final
+function finalizar() {
+    clearInterval(timer);
+    avaliacao.style.display = "none";
+    final.style.display = "block";
+
+    final.innerHTML = `
+        <h2>Avaliação Encerrada</h2>
+        <p><strong>Aluno:</strong> ${nome.value}</p>
+        <p><strong>Matrícula:</strong> ${matricula.value}</p>
+        <p><strong>ID do Aluno:</strong> ${alunoID}</p>
+        <p><strong>Registros de acesso:</strong><br>${logs.join("<br>")}</p>
+        <p><strong>JEFINHO RECEBE O RELATÓRIO DE TODAS AS SUAS SAÍDAS DURANTE A ATIVIDADE</strong></p>
+    `;
+}
+</script>
+
+</body>
+</html>
+
+
